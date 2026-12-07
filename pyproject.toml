@@ -50,6 +50,12 @@ dev = [
 pals-protege-mnemosyne-pacer = "pals_protege_mnemosyne_pacer.cli:main"
 pals-protege-mnemosyne-pacer-mcp = "pals_protege_mnemosyne_pacer.mcp_server:main"
 
+[project.urls]
+Homepage = "https://skupriienko.github.io/"
+Repository = "https://github.com/skupriienko/pals-protege-mnemosyne-pacer"
+Interactive_Lab = "https://skupriienko.github.io/#ai-lab"
+Issues = "https://github.com/skupriienko/pals-protege-mnemosyne-pacer/issues"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 
