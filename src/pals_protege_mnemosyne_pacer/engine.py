@@ -72,7 +72,7 @@ def synthesize_curriculum(skills: tuple[SkillNode, ...]) -> CurriculumPlan:
 
 
 # ---------------------------------------------------------------------------
-# Module 2: YELLOW #13 Apprentice / Uchen (Feynman Completeness Evaluator)
+# Module 2: Apprentice / Uchen (Feynman Completeness Evaluator)
 # ---------------------------------------------------------------------------
 def evaluate_feynman_explanation(
     explanation_text: str,
@@ -103,7 +103,7 @@ def evaluate_feynman_explanation(
 
 
 # ---------------------------------------------------------------------------
-# Module 3: YELLOW #52 Echo / Testing Effect (Cloze Challenge Generator)
+# Module 3: Echo / Testing Effect (Cloze Challenge Generator)
 # ---------------------------------------------------------------------------
 def generate_cloze_challenges(
     text: str,
