@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import random
 
-from pals_protege_mnemosyne_pacer.engine import (
+from mnemosyne.engine import (
     schedule_fsrs_review,
     step_zpd_pacer,
     synthesize_curriculum,
 )
-from pals_protege_mnemosyne_pacer.models import SkillNode
+from mnemosyne.models import SkillNode
 
 
 def test_property_zpd_pacer_always_clamped() -> None:

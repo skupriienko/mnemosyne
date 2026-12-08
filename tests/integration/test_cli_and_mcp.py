@@ -6,8 +6,8 @@ import io
 import json
 from pathlib import Path
 
-from pals_protege_mnemosyne_pacer.cli import main as cli_main
-from pals_protege_mnemosyne_pacer.mcp_server import MCP_PROTOCOL_VERSION, serve_stdio
+from mnemosyne.cli import main as cli_main
+from mnemosyne.mcp_server import MCP_PROTOCOL_VERSION, serve_stdio
 
 
 def test_integration_cli_curriculum_and_fsrs(tmp_path: Path, capsys: object) -> None:

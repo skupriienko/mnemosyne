@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from pals_protege_mnemosyne_pacer.engine import (
+from mnemosyne.engine import (
     compute_canonical_receipt,
     evaluate_feynman_explanation,
     schedule_fsrs_review,

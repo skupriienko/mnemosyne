@@ -1,4 +1,4 @@
-"""Zero-dependency commercial license guard for pals-protege-mnemosyne-pacer."""
+"""Zero-dependency commercial license guard for mnemosyne."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ class LicenseStatus:
 
 def default_license_path() -> Path:
     """Return default user-scoped license key path under Path.home()."""
-    return Path.home() / ".pals-protege-mnemosyne-pacer" / "license.key"
+    return Path.home() / ".mnemosyne" / "license.key"
 
 
 def is_valid_license_format(token: str) -> bool:

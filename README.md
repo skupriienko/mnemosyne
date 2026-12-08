@@ -1,68 +1,105 @@
-# PALS Protégé Mnemosyne Pacer
+# mnemosyne
 
-5-module adaptive learning & retention suite: Skill-DAG curriculum, Feynman evaluator, Cloze generator, ZPD PID pacer, and FSRS scheduler.
+![Version](https://img.shields.io/badge/version-0.1.1-blue.svg) [![CI](https://github.com/skupriienko/mnemosyne/actions/workflows/ci.yml/badge.svg)](https://github.com/skupriienko/mnemosyne/actions/workflows/ci.yml) ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg) ![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-green.svg)
 
-[![CI](https://github.com/skupriienko/pals-protege-mnemosyne-pacer/actions/workflows/ci.yml/badge.svg)](https://github.com/skupriienko/pals-protege-mnemosyne-pacer/actions/workflows/ci.yml) [![Python 3.11+](https://img.shields.io/badge/python-3.11+-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/) [![Zero Dependencies](https://img.shields.io/badge/dependencies-0%20runtime-2ea44f.svg)](pyproject.toml) [![MCP 2026-07-28](https://img.shields.io/badge/MCP-2026--07--28-6f42c1.svg)](https://modelcontextprotocol.io/) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE) [![Try Live](https://img.shields.io/badge/Try%20Live-skupriienko.github.io%2F%23ai--lab-ff69b4.svg)](https://skupriienko.github.io/#ai-lab)
-
-## Why It Exists & First-Principles Architecture
-
-Self-directed technical learning fails when prerequisites are skipped, explanations remain shallow, or review intervals ignore memory decay. `pals-protege-mnemosyne-pacer` unifies topological skill-DAG curriculum synthesis, Feynman concept-coverage evaluation, automated cloze card generation, Zone of Proximal Development (ZPD) PID difficulty pacing, and FSRS scheduling.
-
-| Module | Responsibility |
-| :--- | :--- |
-| `engine.py` | 5-module adaptive learning engine (PALS DAG, Protégé Feynman, Echo Cloze, ZPD PID, Mnemosyne FSRS) |
-| `models.py` | Typed domain models (`SkillNode`, `CurriculumPlan`, `FeynmanReport`, `ClozeChallenge`, `PacerStep`, `FsrsSchedule`) |
-| `cli.py` | CLI with `curriculum`, `feynman`, `cloze`, `pacer`, and `fsrs` subcommands |
-| `mcp_server.py` | Stdio JSON-RPC 2.0 MCP server (`2026-07-28`) with 5 learning tools |
-| `license_guard.py` | Zero-dependency commercial license guard |
+Self-directed technical learning stalls when prerequisites are skipped, explanations hide gaps, and review intervals ignore forgetting curves. `mnemosyne` sequences skill-DAG curricula, scores Feynman explanations, generates cloze recall cards, tunes difficulty via a ZPD PID pacer, and schedules FSRS spaced-repetition intervals.
 
 ## Installation
 
 ```bash
-pip install "git+https://github.com/skupriienko/pals-protege-mnemosyne-pacer.git"
+pip install -e . --no-build-isolation --no-deps
 ```
 
-## CLI Quickstart
+## Verified Quickstart
 
-```bash
-python -m pals_protege_mnemosyne_pacer.cli curriculum skills.json
-python -m pals_protege_mnemosyne_pacer.cli feynman explanation.json
-python -m pals_protege_mnemosyne_pacer.cli cloze notes.txt --max-cards 5
-python -m pals_protege_mnemosyne_pacer.cli pacer --success-rate 0.72 --current-diff 0.50
-```
-
-## Python API Quickstart
+### Python API (`examples/quickstart.py`)
 
 ```python
-from pals_protege_mnemosyne_pacer import (
-    evaluate_feynman_explanation,
+"""Quickstart example for mnemosyne."""
+from mnemosyne import (
     SkillNode,
+    evaluate_feynman_explanation,
+    generate_cloze_challenges,
+    schedule_fsrs_review,
+    step_zpd_pacer,
+    synthesize_curriculum,
 )
 
-report = evaluate_feynman_explanation(
-    explanation="Entropy measures average surprise across outcomes.",
-    required_concepts=["entropy", "surprise", "probability"],
-)
+
+def main() -> None:
+    plan = synthesize_curriculum((
+        SkillNode(skill_id="s1", title="Basics", mastered=True, estimated_minutes=20),
+        SkillNode(skill_id="s2", title="Graphs", prerequisites=("s1",), mastered=False, estimated_minutes=30),
+    ))
+    assert plan.next_recommended_id == "s2"
+
+    feynman = evaluate_feynman_explanation(
+        "Because graphs model edges between nodes, shortest paths become computable.",
+        required_concepts=("graphs", "edges", "nodes"),
+    )
+    assert feynman.passed is True
+
+    cards = generate_cloze_challenges("Spaced repetition strengthens long-term memory recall.", max_cards=2)
+    assert len(cards) >= 1
+
+    pacer = step_zpd_pacer(success_rate=0.85, current_difficulty=0.5)
+    fsrs = schedule_fsrs_review(stability=3.0, difficulty=5.0, rating=3, elapsed_days=2.0)
+    assert fsrs.next_interval_days >= 1 and pacer.zone_status
+    print("mnemosyne quickstart passed:", plan.next_recommended_id, fsrs.next_interval_days)
+
+
+if __name__ == "__main__":
+    main()
 ```
 
-## MCP Server Configuration
+Run the verified example:
 
-`pals-protege-mnemosyne-pacer` ships a zero-dependency stdio JSON-RPC 2.0 MCP server (`2026-07-28`) exposing: `synthesize_skill_curriculum`, `evaluate_feynman_explanation`, `generate_cloze_challenges`, `step_zpd_pacer`, `schedule_fsrs_review`.
+```bash
+python examples/quickstart.py
+```
+
+### CLI
+
+```bash
+mnemosyne --help
+```
+
+Available subcommands: `curriculum`, `feynman`, `cloze`, `pacer`, `fsrs`
+
+### MCP Server (Stdio JSON-RPC 2.0)
 
 ```json
 {
   "mcpServers": {
-    "pals-protege-mnemosyne-pacer": {
-      "command": "pals-protege-mnemosyne-pacer-mcp",
+    "mnemosyne": {
+      "command": "mnemosyne-mcp",
       "args": []
     }
   }
 }
 ```
 
+## Technical Architecture & Specialist Reference
+
+Full technical specification: [docs/spec.md](docs/spec.md)
+
+- `engine.py` — `synthesize_curriculum`, `evaluate_feynman_explanation`, `generate_cloze_challenges`, `step_zpd_pacer`, `schedule_fsrs_review`.
+- `models.py` — `SkillNode`, `CurriculumPlan`, `FeynmanReport`, `ClozeChallenge`, `PacerStep`, `FsrsSchedule`.
+
+### Verification
+
+```bash
+pytest -q
+```
+
+## When NOT to Use
+
+Do not use `mnemosyne` as a full LMS gradebook or multi-tenant classroom video platform.
+
+## Maintainer
+
+Serhii Kupriienko (@skupriienko) — https://github.com/skupriienko · https://skupriienko.github.io/
+
 ## License
 
-Licensed under **Apache-2.0** (see [LICENSE](LICENSE)).
-
-- **Community Seed Tier:** Free for individuals, open-source projects, and organizations with `<200 employees` and `<$10M` annual revenue.
-- **Commercial & Enterprise SLA:** Organizations exceeding those thresholds or requiring priority support, custom integrations, or compliance SLAs should review [LICENSE-COMMERCIAL.md](LICENSE-COMMERCIAL.md).
+Licensed under **Apache-2.0**. See [LICENSE](LICENSE) for details.

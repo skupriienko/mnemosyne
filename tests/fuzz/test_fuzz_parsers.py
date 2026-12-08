@@ -6,8 +6,8 @@ import io
 
 import pytest
 
-from pals_protege_mnemosyne_pacer.engine import schedule_fsrs_review, step_zpd_pacer
-from pals_protege_mnemosyne_pacer.mcp_server import MAX_MESSAGE_BYTES, serve_stdio
+from mnemosyne.engine import schedule_fsrs_review, step_zpd_pacer
+from mnemosyne.mcp_server import MAX_MESSAGE_BYTES, serve_stdio
 
 
 def test_fuzz_out_of_range_pacer_raises_value_error() -> None:

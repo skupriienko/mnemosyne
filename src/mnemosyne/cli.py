@@ -1,4 +1,4 @@
-"""Command-line interface for pals-protege-mnemosyne-pacer."""
+"""Command-line interface for mnemosyne."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import json
 import sys
 from pathlib import Path
 
-from pals_protege_mnemosyne_pacer.engine import (
+from mnemosyne.engine import (
     ENGINE_VERSION,
     compute_canonical_receipt,
     evaluate_feynman_explanation,
@@ -16,14 +16,14 @@ from pals_protege_mnemosyne_pacer.engine import (
     step_zpd_pacer,
     synthesize_curriculum,
 )
-from pals_protege_mnemosyne_pacer.license_guard import LicenseError, require_license
-from pals_protege_mnemosyne_pacer.models import SkillNode
+from mnemosyne.license_guard import LicenseError, require_license
+from mnemosyne.models import SkillNode
 
 
 def build_parser() -> argparse.ArgumentParser:
     """Build the CLI argument parser."""
     parser = argparse.ArgumentParser(
-        prog="pals-protege-mnemosyne-pacer",
+        prog="mnemosyne",
         description="5-Module Adaptive Learning & FSRS Retention Suite",
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {ENGINE_VERSION}")

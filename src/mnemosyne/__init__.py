@@ -1,6 +1,6 @@
 """Adaptive Learning, Feynman Evaluator, Cloze, ZPD Pacer & FSRS Scheduler."""
 
-from pals_protege_mnemosyne_pacer.engine import (
+from mnemosyne.engine import (
     ENGINE_VERSION,
     compute_canonical_receipt,
     evaluate_feynman_explanation,
@@ -10,13 +10,13 @@ from pals_protege_mnemosyne_pacer.engine import (
     synthesize_curriculum,
     verify_canonical_receipt,
 )
-from pals_protege_mnemosyne_pacer.license_guard import (
+from mnemosyne.license_guard import (
     LicenseError,
     LicenseStatus,
     check_license,
     require_license,
 )
-from pals_protege_mnemosyne_pacer.models import (
+from mnemosyne.models import (
     ClozeChallenge,
     CurriculumPlan,
     FeynmanReport,
@@ -45,3 +45,5 @@ __all__ = [
     "synthesize_curriculum",
     "verify_canonical_receipt",
 ]
+
+__version__ = "0.1.1"

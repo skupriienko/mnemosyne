@@ -3,9 +3,9 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "pals-protege-mnemosyne-pacer"
-version = "0.1.0"
-description = "Zero-dependency 5-Module Adaptive Learning & Retention Suite: PALS Skill-DAG Curriculum, Protege Feynman Evaluator, Echo Cloze Generator, ZPD PID Pacer & Mnemosyne FSRS Scheduler"
+name = "mnemosyne"
+version = "0.1.1"
+description = "Replace ad-hoc study plans with deterministic skill-DAG curricula, Feynman explanation completeness checks, cloze recall generation, ZPD PID difficulty pacing, and FSRS spaced-repetition scheduling."
 readme = "README.md"
 authors = [
   { name = "Serhii Kupriienko", email = "61395455+skupriienko@users.noreply.github.com" }
@@ -47,20 +47,20 @@ dev = [
 ]
 
 [project.scripts]
-pals-protege-mnemosyne-pacer = "pals_protege_mnemosyne_pacer.cli:main"
-pals-protege-mnemosyne-pacer-mcp = "pals_protege_mnemosyne_pacer.mcp_server:main"
+mnemosyne = "mnemosyne.cli:main"
+mnemosyne-mcp = "mnemosyne.mcp_server:main"
 
 [project.urls]
 Homepage = "https://skupriienko.github.io/"
-Repository = "https://github.com/skupriienko/pals-protege-mnemosyne-pacer"
+Repository = "https://github.com/skupriienko/mnemosyne"
 Interactive_Lab = "https://skupriienko.github.io/#ai-lab"
-Issues = "https://github.com/skupriienko/pals-protege-mnemosyne-pacer/issues"
+Issues = "https://github.com/skupriienko/mnemosyne/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-pals_protege_mnemosyne_pacer = ["py.typed"]
+mnemosyne = ["py.typed"]
 
 [tool.ruff]
 target-version = "py311"
@@ -78,3 +78,7 @@ warn_unused_configs = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+
+[tool.mutmut]
+paths_to_mutate = ["src/mnemosyne"]
+tests_dir = ["tests"]

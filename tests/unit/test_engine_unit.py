@@ -6,15 +6,15 @@ from pathlib import Path
 
 import pytest
 
-from pals_protege_mnemosyne_pacer.engine import (
+from mnemosyne.engine import (
     evaluate_feynman_explanation,
     generate_cloze_challenges,
     schedule_fsrs_review,
     step_zpd_pacer,
     synthesize_curriculum,
 )
-from pals_protege_mnemosyne_pacer.license_guard import LicenseError, check_license, require_license
-from pals_protege_mnemosyne_pacer.models import SkillNode
+from mnemosyne.license_guard import LicenseError, check_license, require_license
+from mnemosyne.models import SkillNode
 
 
 def test_pals_curriculum_topological_sort_and_cycle() -> None:

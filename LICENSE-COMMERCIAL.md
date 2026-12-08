@@ -1,11 +1,11 @@
 # Commercial License & Community Grant (`LICENSE-COMMERCIAL.md`)
 
-**Copyright (c) 2026 Serhii Kupriienko (`pals-protege-mnemosyne-pacer`). All rights reserved.**
+**Copyright (c) 2026 Serhii Kupriienko (`mnemosyne`). All rights reserved.**
 
 This repository operates under an **Open-Core Dual-Contour Model** combining an open-source core (**`Apache-2.0`**, [`LICENSE`](LICENSE)) with a commercial **Common Paper Software License Agreement (Version 1.0)** Cover Page and EdTech Additional Conditions (`$189/mo` Enterprise tier).
 
 ## 1. Permanently Open-Source Core (`Apache-2.0`)
-- Local CLI (`pals-protege-mnemosyne-pacer curriculum`, `feynman`, `cloze`, `pacer`, `fsrs`)
+- Local CLI (`mnemosyne curriculum`, `feynman`, `cloze`, `pacer`, `fsrs`)
 - Stateless 5-module adaptive learning & FSRS engine (`engine.py`)
 - Canonical SHA-256 audit receipt generator and verifier
 

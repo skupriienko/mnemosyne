@@ -10,7 +10,7 @@ import re
 from collections import deque
 from typing import Any
 
-from pals_protege_mnemosyne_pacer.models import (
+from mnemosyne.models import (
     ClozeChallenge,
     CurriculumPlan,
     FeynmanReport,
@@ -19,7 +19,7 @@ from pals_protege_mnemosyne_pacer.models import (
     SkillNode,
 )
 
-ENGINE_VERSION = "0.1.0"
+ENGINE_VERSION = "0.1.1"
 
 _CAUSAL_MARKERS = frozenset(
     {"because", "therefore", "thus", "hence", "since", "causes", "leads to", "results in"}
