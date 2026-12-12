@@ -1,10 +1,10 @@
 [build-system]
-requires = ["setuptools>=84.2.1"]
+requires = ["setuptools>=75.0.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "mnemosyne"
-version = "0.1.1"
+version = "0.1.2"
 description = "Replace ad-hoc study plans with deterministic skill-DAG curricula, Feynman explanation completeness checks, cloze recall generation, ZPD PID difficulty pacing, and FSRS spaced-repetition scheduling."
 readme = "README.md"
 authors = [
@@ -41,9 +41,9 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = [
-  "pytest>=9.2.0",
-  "ruff>=0.17.6",
-  "mypy>=2.4.1"
+  "pytest>=8.0.0",
+  "ruff>=0.11.0",
+  "mypy>=1.14.0"
 ]
 
 [project.scripts]
