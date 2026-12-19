@@ -1,4 +1,5 @@
 """Quickstart example for mnemosyne."""
+
 from mnemosyne import (
     SkillNode,
     evaluate_feynman_explanation,
@@ -10,10 +11,18 @@ from mnemosyne import (
 
 
 def main() -> None:
-    plan = synthesize_curriculum((
-        SkillNode(skill_id="s1", title="Basics", mastered=True, estimated_minutes=20),
-        SkillNode(skill_id="s2", title="Graphs", prerequisites=("s1",), mastered=False, estimated_minutes=30),
-    ))
+    plan = synthesize_curriculum(
+        (
+            SkillNode(skill_id="s1", title="Basics", mastered=True, estimated_minutes=20),
+            SkillNode(
+                skill_id="s2",
+                title="Graphs",
+                prerequisites=("s1",),
+                mastered=False,
+                estimated_minutes=30,
+            ),
+        )
+    )
     assert plan.next_recommended_id == "s2"
 
     feynman = evaluate_feynman_explanation(
@@ -22,7 +31,9 @@ def main() -> None:
     )
     assert feynman.passed is True
 
-    cards = generate_cloze_challenges("Spaced repetition strengthens long-term memory recall.", max_cards=2)
+    cards = generate_cloze_challenges(
+        "Spaced repetition strengthens long-term memory recall.", max_cards=2
+    )
     assert len(cards) >= 1
 
     pacer = step_zpd_pacer(success_rate=0.85, current_difficulty=0.5)

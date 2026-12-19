@@ -37,7 +37,7 @@ def test_property_fsrs_retrievability_bounded() -> None:
 
 def test_property_dag_prerequisites_always_precede_dependents() -> None:
     skills = tuple(
-        SkillNode(f"S{i}", f"Skill {i}", (f"S{i-1}",) if i > 0 else ()) for i in range(10)
+        SkillNode(f"S{i}", f"Skill {i}", (f"S{i - 1}",) if i > 0 else ()) for i in range(10)
     )
     plan = synthesize_curriculum(skills)
     pos = {sid: idx for idx, sid in enumerate(plan.ordered_skill_ids)}

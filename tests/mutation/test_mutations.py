@@ -13,9 +13,7 @@ def test_mutation_dropping_required_concept_fails_feynman() -> None:
     r1 = evaluate_feynman_explanation(
         "Entropy measures disorder because states multiply.", ("entropy", "disorder")
     )
-    r2 = evaluate_feynman_explanation(
-        "Entropy measures something.", ("entropy", "disorder")
-    )
+    r2 = evaluate_feynman_explanation("Entropy measures something.", ("entropy", "disorder"))
     assert r1.passed is True
     assert r2.passed is False
 

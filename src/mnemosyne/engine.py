@@ -222,6 +222,4 @@ def compute_canonical_receipt(payload: dict[str, Any]) -> str:
 
 def verify_canonical_receipt(payload: dict[str, Any], expected_sha256: str) -> bool:
     """Verify canonical SHA-256 receipt."""
-    return hmac.compare_digest(
-        compute_canonical_receipt(payload), expected_sha256.strip().lower()
-    )
+    return hmac.compare_digest(compute_canonical_receipt(payload), expected_sha256.strip().lower())
