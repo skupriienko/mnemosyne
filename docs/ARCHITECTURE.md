@@ -1,162 +1,110 @@
-# mnemosyne — Architecture
+# Architecture — `mnemosyne`
 
-## Overview
+**`mnemosyne`** (`v0.1.2`, `Apache-2.0`, `requires-python = ">=3.11"`, `dependencies = []`) replaces ad-hoc study plans with **deterministic skill-DAG curricula**, **Feynman explanation completeness checks**, **cloze recall generation**, **ZPD PID difficulty pacing**, and **FSRS spaced-repetition scheduling**—exposed via CLI (`mnemosyne`) and Stdio MCP server (`mnemosyne-mcp`).
 
-Self-directed technical learning stalls when prerequisites are skipped, explanations hide gaps, and review intervals ignore forgetting curves. `mnemosyne` sequences skill-DAG curricula, scores Feynman explanations, generates cloze recall cards, tunes difficulty via a ZPD PID pacer, and schedules FSRS spaced-repetition intervals.
-
-`mnemosyne` is structured as a deterministic, local-first package exposing a clean Python API, command-line interface, and optional stdio JSON-RPC 2.0 MCP server. All core transformations operate on explicit JSON/typed inputs without hidden network calls or implicit background daemons.
-
-## High-Level Pipeline
+## Dual-Plane System Topology
 
 ```text
-+-------------------+     +---------------------+     +----------------------+
-| CLI / MCP / API   | --> | Input Validation &  | --> | Core Deterministic   |
-| (JSON / typed)    |     | Normalization Layer |     | Engine / Algorithms  |
-+-------------------+     +---------------------+     +----------------------+
-                                                                 |
-                                                                 v
-+-------------------+     +---------------------+     +----------------------+
-| Verified Receipt  | <-- | Structured Output   | <-- | Parity / Fallback    |
-| & Exit Status     |     | (JSON / Markdown)   |     | (Rust or Pure Py)    |
-+-------------------+     +---------------------+     +----------------------+
++------------------------------------------------------------------------------+
+|                       Client & Agent Entrypoints                             |
+|   CLI: mnemosyne (mnemosyne.cli:main)  |  MCP: mnemosyne-mcp                 |
++--------------------------------------+---------------------------------------+
+                                       |
+                                       v
++------------------------------------------------------------------------------+
+|                  Python Learning Plane (src/mnemosyne/)                      |
+|   Skill-DAG Curriculum     — topological ordering over prerequisite graph    |
+|   Feynman Completeness     — detects gaps in learner explanations            |
+|   Cloze Recall Generator   — converts key concepts into active-recall items  |
+|   ZPD PID Pacer            — smooth proportional-integral-derivative pacing  |
+|   FSRS Scheduler           — DSR (Difficulty, Stability, Retrievability)     |
++--------------------+----------------------------------+----------------------+
+                     |                                  |
+                     v                                  v
++------------------------------------+  +--------------------------------------+
+|   Zero-Dependency Stdlib Engine    |  |   Deterministic Study Schedule       |
+|   requires-python = ">=3.11"       |  |   Optimal next-skill & review queue  |
+|   `py.typed` exported              |  |   No cloud sync or LLM API required  |
++--------------------+---------------+  +------------------+-------------------+
+                     |                                     |
+                     +------------------+------------------+
+                                        v
++------------------------------------------------------------------------------+
+|                Adaptive Study Plan & Review Receipt (CLI / MCP)              |
+|   Bridges macro curriculum DAG ordering with micro FSRS memory scheduling    |
++------------------------------------------------------------------------------+
 ```
 
-## Module Layout
+## Core Learning Planes
 
-| Layer | Responsibility | Key Invariant |
+### 1. Deterministic Skill-DAG Curriculum
+- Orders concepts topologically from prerequisite edges so learners never jump to dependent skills before mastering foundations.
+
+### 2. Feynman Explanation Completeness Checks
+- Evaluates learner-written explanations for missing causal links, undefined jargon, and structural gaps—operationalizing the Feynman technique deterministically without LLM calls.
+
+### 3. Cloze Recall Generation
+- Extracts atomic concept statements into fill-in-the-blank cloze prompts for active retrieval practice.
+
+### 4. ZPD PID Difficulty Pacing
+- Applies a proportional-integral-derivative (`PID`) controller over recent performance to keep task difficulty smoothly inside Vygotsky's Zone of Proximal Development (`ZPD`), avoiding oscillation between boredom and overload.
+
+### 5. FSRS Spaced-Repetition Scheduling
+- Schedules micro-level memory reviews using the DSR (`Difficulty`, `Stability`, `Retrievability`) forgetting-curve framework so items resurface right before recall drops below target retention.
+
+## Key Source Modules & Symbols
+
+| Module / Path | Primary Responsibility | Key Symbols / Contracts |
 | :--- | :--- | :--- |
-| Input / Models | Parse and validate caller payloads | Reject malformed schemas before execution |
-| Core Engine | Deterministic scoring, analysis, or transformation | Same input always yields identical output |
-| Parity / Native | Optional accelerated backend with pure-Python fallback | Identical semantics with or without native build |
-| CLI Adapter | Human- and script-friendly subcommands | Stable exit codes and machine-readable JSON |
-| MCP Server | Stdio JSON-RPC 2.0 tool exposure | Bounded line framing; no stdout log pollution |
-| Tests & Examples | Unit/contract tests and runnable quickstart | Verified locally via `pytest -q` |
+| `src/mnemosyne/` | Skill-DAG, Feynman, cloze, ZPD PID & FSRS | `mutmut` target package |
+| `src/mnemosyne/cli.py` | CLI entrypoint | `mnemosyne.cli:main` (`mnemosyne`) |
+| `src/mnemosyne/mcp_server.py` | Stdio MCP server entrypoint | `mnemosyne.mcp_server:main` (`mnemosyne-mcp`) |
+| `src/mnemosyne/py.typed` | PEP 561 strict typing marker | `mypy --strict` (`python_version = "3.11"`) |
+| `tests/` | Unit & curriculum test suites | `pytest -ra` |
 
-## Safety & Determinism Invariants
+## AIAG-VDA FMEA Failure Mode Matrix
 
-1. **No Hidden Side Effects**: Read/analysis commands do not mutate user files outside explicit output paths.
-2. **Bounded Resource Use**: Input sizes and stdio framing are validated before expensive processing.
-3. **Graceful Fallback**: Optional native extensions degrade cleanly to exact-parity pure Python.
-4. **Reproducible Outputs**: Outputs avoid volatile timestamps or random seeds unless explicitly requested.
-5. **Clear Scope Boundaries**: Non-goals and operational limits are documented under `When NOT to Use`.
+| Failure Mode | Potential Effect | Severity | Occurrence | Detection | Mitigation |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| Cycle in prerequisite skill DAG | Undefined study order | High | Low | High | Deterministic cycle detection / topological gate |
+| "Ease Hell" trapped review intervals | Excessive daily review load | Medium | High | High | FSRS DSR scheduling instead of SM-2 ease floor |
+| PID difficulty oscillation | Boredom/overload swings | Medium | Medium | Medium | Tuned ZPD PID damping |
+| Shallow Feynman explanation passed | Illusion of mastery | Medium | Medium | Medium | Completeness check for missing causal concepts |
+| Non-deterministic cloze extraction | Flaky regression tests | Low | Low | High | Deterministic stdlib text processing |
+| Missing personal revlog fitting | Suboptimal FSRS defaults | Low | Medium | Low | Pair with `py-fsrs` / `fsrs-rs` optimizer for large decks |
+| Misuse as GUI flashcard app | Missing mobile/desktop sync | Low | Low | High | Pair with `Anki` or `Obsidian` for UI |
+| Warning regressions in tests | Silent deprecation break | Low | Low | High | `pytest -ra` + `ruff` + `mypy --strict` |
 
-## AIAG-VDA FMEA (Failure Mode and Effects Analysis)
+## Verification & Quality Gates
 
-| ID | Failure Mode | Effect | S | O | D | RPN | Mitigation |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| F1 | Malformed or missing input schema | Runtime exception or invalid result | 6 | 3 | 2 | 36 | Validate types and required fields at entry boundary |
-| F2 | Optional native core unavailable | Acceleration path skipped | 3 | 4 | 1 | 12 | Automatic fallback to exact-parity pure Python |
-| F3 | Oversized payload on CLI/MCP stdio | High memory usage or slow processing | 6 | 2 | 2 | 24 | Enforce bounded payload/line framing |
-| F4 | Empty or boundary input set | Division by zero or empty index error | 5 | 3 | 2 | 30 | Explicit empty-input guards with safe default reports |
-| F5 | Misinterpreted deterministic heuristic | Over-reliance outside tool scope | 4 | 3 | 2 | 24 | Document explicit non-goals in `README.md` |
-| F6 | Downstream parser mismatch | Automation pipeline breaks | 5 | 2 | 2 | 20 | Stable JSON schema keys and unit-tested contracts |
+- **Tests:** `pytest` (`testpaths = ["tests"]`, `addopts = "-ra"`).
+- **Static Checks:** `ruff` (`target-version = "py311"`, `line-length = 100`, `select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]`), `mypy` (`strict = true`, `python_version = "3.11"`).
+- **Mutation Testing:** `mutmut` targeting `src/mnemosyne` (`tests_dir = ["tests"]`).
+- **License Files:** `LICENSE`, `LICENSE-COMMERCIAL.md`, `NOTICE` (`Apache-2.0`).
 
-## Deployment & Operational Model
+## Operational & Scope Boundaries
 
-- **Local Development**: `pip install -e . --no-build-isolation --no-deps`
-- **CI / Headless Automation**: Invoke CLI with JSON arguments and check exit code.
-- **Agent / MCP Integration**: Configure stdio server command (`mnemosyne-mcp` where provided) in MCP client config.
-- **Observability**: Deterministic structured JSON output enables diffing and regression tracking in CI.
+- `mnemosyne` is a **headless, zero-dependency adaptive learning kernel** combining skill-DAG sequencing, Feynman checks, cloze generation, ZPD PID pacing, and FSRS scheduling.
+- It does **not** ship a desktop/mobile flashcard GUI or cloud sync (pair with `Anki` / `Obsidian`).
 
-## Verification Checklist
+## Appendix: Package Metadata
 
-- Run `pytest -q` to verify core invariants and edge cases.
-- Run `examples/quickstart.py` (when present) to validate end-to-end API ergonomics.
-- Run `docs/spec.md` cross-checks (when present) for full domain specification alignment.
-- Verify no credentials, absolute local paths, or private data are embedded in outputs.
-
-## References
-
-- Repository README: `README.md`
-- Competitive Analysis: `docs/COMPETITIVE_RESEARCH.md`
-- Domain Specification: `docs/spec.md` (where present)
-
-## Preserved Prior Notes
-
-# mnemosyne — Architecture
-
-## Overview
-
-Self-directed technical learning stalls when prerequisites are skipped, explanations hide gaps, and review intervals ignore forgetting curves. `mnemosyne` sequences skill-DAG curricula, scores Feynman explanations, generates cloze recall cards, tunes difficulty via a ZPD PID pacer, and schedules FSRS spaced-repetition intervals.
-
-`mnemosyne` is structured as a deterministic, local-first package exposing a clean Python API, command-line interface, and optional stdio JSON-RPC 2.0 MCP server. All core transformations operate on explicit JSON/typed inputs without hidden network calls or implicit background daemons.
-
-## High-Level Pipeline
-
-```text
-+-------------------+     +---------------------+     +----------------------+
-| CLI / MCP / API   | --> | Input Validation &  | --> | Core Deterministic   |
-| (JSON / typed)    |     | Normalization Layer |     | Engine / Algorithms  |
-+-------------------+     +---------------------+     +----------------------+
-                                                                 |
-                                                                 v
-+-------------------+     +---------------------+     +----------------------+
-| Verified Receipt  | <-- | Structured Output   | <-- | Parity / Fallback    |
-| & Exit Status     |     | (JSON / Markdown)   |     | (Rust or Pure Py)    |
-+-------------------+     +---------------------+     +----------------------+
-```
-
-## Module Layout
-
-| Layer | Responsibility | Key Invariant |
-| :--- | :--- | :--- |
-| Input / Models | Parse and validate caller payloads | Reject malformed schemas before execution |
-| Core Engine | Deterministic scoring, analysis, or transformation | Same input always yields identical output |
-| Parity / Native | Optional accelerated backend with pure-Python fallback | Identical semantics with or without native build |
-| CLI Adapter | Human- and script-friendly subcommands | Stable exit codes and machine-readable JSON |
-| MCP Server | Stdio JSON-RPC 2.0 tool exposure | Bounded line framing; no stdout log pollution |
-| Tests & Examples | Unit/contract tests and runnable quickstart | Verified locally via `pytest -q` |
-
-## Safety & Determinism Invariants
-
-1. **No Hidden Side Effects**: Read/analysis commands do not mutate user files outside explicit output paths.
-2. **Bounded Resource Use**: Input sizes and stdio framing are validated before expensive processing.
-3. **Graceful Fallback**: Optional native extensions degrade cleanly to exact-parity pure Python.
-4. **Reproducible Outputs**: Outputs avoid volatile timestamps or random seeds unless explicitly requested.
-5. **Clear Scope Boundaries**: Non-goals and operational limits are documented under `When NOT to Use`.
-
-## AIAG-VDA FMEA (Failure Mode and Effects Analysis)
-
-| ID | Failure Mode | Effect | S | O | D | RPN | Mitigation |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| F1 | Malformed or missing input schema | Runtime exception or invalid result | 6 | 3 | 2 | 36 | Validate types and required fields at entry boundary |
-| F2 | Optional native core unavailable | Acceleration path skipped | 3 | 4 | 1 | 12 | Automatic fallback to exact-parity pure Python |
-| F3 | Oversized payload on CLI/MCP stdio | High memory usage or slow processing | 6 | 2 | 2 | 24 | Enforce bounded payload/line framing |
-| F4 | Empty or boundary input set | Division by zero or empty index error | 5 | 3 | 2 | 30 | Explicit empty-input guards with safe default reports |
-| F5 | Misinterpreted deterministic heuristic | Over-reliance outside tool scope | 4 | 3 | 2 | 24 | Document explicit non-goals in `README.md` |
-| F6 | Downstream parser mismatch | Automation pipeline breaks | 5 | 2 | 2 | 20 | Stable JSON schema keys and unit-tested contracts |
-
-## Deployment & Operational Model
-
-- **Local Development**: `pip install -e . --no-build-isolation --no-deps`
-- **CI / Headless Automation**: Invoke CLI with JSON arguments and check exit code.
-- **Agent / MCP Integration**: Configure stdio server command (`mnemosyne-mcp` where provided) in MCP client config.
-- **Observability**: Deterministic structured JSON output enables diffing and regression tracking in CI.
-
-## Verification Checklist
-
-- Run `pytest -q` to verify core invariants and edge cases.
-- Run `examples/quickstart.py` (when present) to validate end-to-end API ergonomics.
-- Run `docs/spec.md` cross-checks (when present) for full domain specification alignment.
-- Verify no credentials, absolute local paths, or private data are embedded in outputs.
-
-## References
-
-- Repository README: `README.md`
-- Competitive Analysis: `docs/COMPETITIVE_RESEARCH.md`
-- Domain Specification: `docs/spec.md` (where present)
-
-## Preserved Prior Notes
-
-# `mnemosyne` Architecture
-
-## Overview
-
-`mnemosyne` provides five deterministic learning-engineering primitives in `engine.py`: `synthesize_curriculum`, `evaluate_feynman_explanation`, `generate_cloze_challenges`, `step_zpd_pacer`, and `schedule_fsrs_review`.
-
-## Failure Modes (FMEA)
-
-| Failure Mode | Mitigation |
-| :--- | :--- |
-| Skipped prerequisites | Skill-DAG ordering surfaces next unblocked node |
-| Review interval drift | FSRS stability/difficulty scheduling |
+- **Version:** `0.1.2` (`Development Status :: 4 - Beta`).
+- **Python Support:** `3.11`, `3.12`, `3.13` (`dependencies = []`).
+- **CLI Entrypoint:** `mnemosyne = "mnemosyne.cli:main"`.
+- **MCP Entrypoint:** `mnemosyne-mcp = "mnemosyne.mcp_server:main"`.
+- **Homepage:** `https://skupriienko.github.io/`.
+- **Repository:** `https://github.com/skupriienko/mnemosyne`.
+- **Interactive Lab:** `https://skupriienko.github.io/#ai-lab`.
+- **Issue Tracker:** `https://github.com/skupriienko/mnemosyne/issues`.
+- **Keywords:** `adaptive-learning`, `skill-dag`, `feynman-technique`, `cloze-recall`, `zpd`, `fsrs`, `spaced-repetition`, `edtech`, `mcp`.
+- **Build Backend:** `setuptools>=84.2.1`.
+- **Typing Marker:** `mnemosyne = ["py.typed"]`.
+- **Ruff Rules:** `E`, `F`, `I`, `UP`, `B`, `SIM`, `RUF`.
+- **Mutation Target:** `src/mnemosyne`.
+- **Zero Egress:** All study plans and schedules computed locally.
+- **Maintainer:** Serhii Kupriienko (`@skupriienko`).
+- **Documentation Sync:** Keep `README.md` matrix aligned with `docs/COMPETITIVE_RESEARCH.md`.
+- **Review Cadence:** Re-evaluate `py-fsrs` / `fsrs-rs` and Anki FSRS updates periodically.
+- **License Note:** `Apache-2.0` with `LICENSE-COMMERCIAL.md` and `NOTICE`.
+- **Next Milestone:** Add optional `Anki` `.apkg` / JSON export interoperability.
