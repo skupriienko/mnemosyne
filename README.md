@@ -1,7 +1,11 @@
 # mnemosyne
 
+> Self-directed technical learning stalls when prerequisites are skipped, explanations hide gaps, and review intervals ignore forgetting curves. `mnemosyne` sequences skill-DAG curricula, scores Feynman explanations, generates cloze recall cards, tunes difficulty via a ZPD PID pacer, and schedules FSRS spaced-repetition intervals.
+
+
 ![Version](https://img.shields.io/badge/version-0.1.1-blue.svg) [![CI](https://github.com/skupriienko/mnemosyne/actions/workflows/ci.yml/badge.svg)](https://github.com/skupriienko/mnemosyne/actions/workflows/ci.yml) ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg) ![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-green.svg)
 
+## The Problem
 Self-directed technical learning stalls when prerequisites are skipped, explanations hide gaps, and review intervals ignore forgetting curves. `mnemosyne` sequences skill-DAG curricula, scores Feynman explanations, generates cloze recall cards, tunes difficulty via a ZPD PID pacer, and schedules FSRS spaced-repetition intervals.
 
 ## Installation
@@ -10,7 +14,9 @@ Self-directed technical learning stalls when prerequisites are skipped, explanat
 pip install -e . --no-build-isolation --no-deps
 ```
 
-## Verified Quickstart
+## Quickstart
+
+Overview of this section for `mnemosyne`.
 
 ### Python API (`examples/quickstart.py`)
 
@@ -102,6 +108,14 @@ Full technical specification: [docs/spec.md](docs/spec.md)
 ```bash
 pytest -q
 ```
+
+## Competitive Comparison Matrix
+
+| Dimension | Static Flashcard Apps | Heavy LMS Platforms | `mnemosyne` |
+| :--- | :--- | :--- | :--- |
+| Skill-DAG Curriculum Sequencing | No | Partial | Yes (`synthesize_curriculum`) |
+| Feynman + Cloze + ZPD PID + FSRS | FSRS only | No | Unified zero-dep engine |
+| Stdio MCP Server | No | No | Yes (`mnemosyne-mcp`) |
 
 ## When NOT to Use
 
